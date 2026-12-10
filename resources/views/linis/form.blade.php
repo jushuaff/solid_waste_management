@@ -11,11 +11,19 @@
 @if(!$record && $module==='inspections')
 <input type="hidden" name="client_uuid" value="">
 <div data-offline-message hidden></div>
+@if(auth()->user()->role_code==='eco_aide')
+<div class="quick-log" aria-label="One-tap pickup logging">
+<p class="quick-log-help">Tap once to save this pickup now ({{ $zones->first()?->name ?? 'your zone' }}, current time). Household, photo and note below are optional.</p>
+<div class="quick-log-buttons">
+<button type="submit" name="quick_segregated" value="1" class="btn quick-btn quick-good" formnovalidate>✓ Segregated</button>
+<button type="submit" name="quick_segregated" value="0" class="btn quick-btn quick-bad" formnovalidate>✗ Not segregated</button>
+</div></div>
+@endif
 @endif
 <div class="formgrid">
 <div class="field"><label for="zone_id">Zone / Purok *</label>
 <select id="zone_id" name="zone_id" required><option value="">Select a zone</option>
-@foreach($zones as $zone)<option value="{{ $zone->id }}" @selected((string)old('zone_id',$record?->zone_id)===(string)$zone->id)>{{ $zone->name }}</option>@endforeach
+@foreach($zones as $zone)<option value="{{ $zone->id }}" @selected((string)old('zone_id',$record?->zone_id ?? ($zones->count()===1 ? $zone->id : null))===(string)$zone->id)>{{ $zone->name }}</option>@endforeach
 </select></div>
 @if($module==='households')
 <div class="field"><label for="reference">Household reference code *</label>

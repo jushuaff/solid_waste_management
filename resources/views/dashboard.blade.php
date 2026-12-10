@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Dashboard')
 @section('content')
-<div class="heading"><div><span class="eyebrow">COLLECTION & MONITORING</span><h1>Hello, {{auth()->user()->name}} 👋</h1><p>View collection schedules, assigned tasks, and recent report activity.</p></div>@if(auth()->user()->role_code==='resident')<a class="btn primary" href="{{route('reports.create')}}">＋ Report an incident</a>@endif</div>
+<div class="heading"><div><span class="eyebrow">COLLECTION & MONITORING</span><h1>Hello, {{auth()->user()->name}} 👋</h1><p>View collection schedules, assigned tasks, and recent report activity.</p></div>@if(auth()->user()->role_code==='resident')<a class="btn primary" href="{{route('reports.create')}}">＋ Report an incident</a>@endif @if(auth()->user()->role_code==='eco_aide')<a class="btn primary quick-log-link" href="{{route('linis.create','inspections')}}">✓ Log pickup inspection</a>@endif</div>
 <div class="cards3">
 @foreach(['Under review'=>$counts['under_review'],'Active tasks'=>$counts['active'],'Resolved reports'=>$counts['resolved']] as $label=>$count)
 <div class="card"><div class="statlab">{{$label}}</div><div class="statval">{{number_format($count)}}</div><div class="statsub">Current record count</div></div>

@@ -2125,3 +2125,13 @@ a.btn, a.btn:hover, a.btn:focus-visible,
 .badge.compliance-badge.red{box-shadow:inset 0 0 0 1px #e6b3af}
 .badge.compliance-badge.grey{box-shadow:inset 0 0 0 1px #cfdad7}
 .compliance-legend{font-size:12px;margin:-4px 0 12px}
+
+/* TC-03 eco-aide one-tap logging */
+.quick-log{margin:0 0 18px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--mint)}
+.quick-log-help{margin:0 0 10px;font-size:13px;color:var(--grey)}
+.quick-log-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn.quick-btn{min-height:84px;font-size:19px;font-weight:800;justify-content:center;border-radius:14px;width:100%}
+.btn.quick-good{background:#16745e;border-color:#16745e;color:#fff}
+.btn.quick-bad{background:#a93633;border-color:#a93633;color:#fff}
+.btn.quick-btn:disabled{opacity:.6}
+@media(max-width:420px){.quick-log-buttons{grid-template-columns:1fr}.btn.quick-btn{min-height:72px}}
