@@ -40,6 +40,12 @@ class DemoOperationsSeeder extends Seeder
             'creek' => User::where('email','admin@linis.test')->firstOrFail(),
         ];
 
+        // FR-06 alert scenarios (php artisan linis:check-alerts, or "Run LINIS alert checks"):
+        //  - Red purok: Ridge is 40% in both completed weeks (< 60% for 2 consecutive weeks).
+        //  - Missed collection: inspections are only logged Tue-Thu, so the published Monday
+        //    slots (Pine and Creek residual, 07:00/08:00) never have a pickup inspection.
+        //  - Unresolved report: cases 'pine-open' (72 h), 'ridge-assigned' (64 h) and
+        //    'ridge-exception' (55 h) stay open past 48 h and are escalated to the BESWMC chair.
         // 45 observations across the two completed weeks and current week.
         // Ridge deliberately scores 40% to demonstrate two-week red-purok alerts.
         // Sample week rates: Pine 80%, Ridge 40%, Creek 60%, never official claims.

@@ -6,6 +6,7 @@
 @if(in_array(auth()->user()->role_code,['superadmin','admin','coordinator']))<div class="actions">
 <a class="btn outline" target="_blank" rel="noopener" href="{{route('linis.print-monthly',['month'=>$month])}}">Preview monthly PDF</a>
 <a class="btn primary" href="{{route('linis.print-monthly',['month'=>$month,'download'=>1])}}">Download monthly PDF</a>
+@if(auth()->user()->canAdmin())<form method="POST" action="{{ route('linis.alerts.run') }}">@csrf<button class="btn outline" type="submit">Run alert checks</button></form>@endif
 </div>@endif</div>
 <div class="notice">Figures reflect available inspection and weigh-in records. Review the data for completeness before submitting official reports.</div>
 <form class="filterbar" method="GET"><label class="field">Reporting month

@@ -70,6 +70,8 @@ Route::middleware(['auth','active'])->group(function(){
 
     // MIT 104 LINIS — online-first inspection, household and MRF monitoring.
     Route::get('/linis/dashboard',[LinisController::class,'dashboard'])->name('linis.dashboard');
+    Route::post('/linis/alerts/run',[\App\Http\Controllers\LinisAlertController::class,'run'])
+        ->middleware(['role:superadmin,admin','throttle:6,1'])->name('linis.alerts.run');
     Route::get('/linis/monthly-report',[LinisController::class,'monthlyReport'])->name('linis.print-monthly');
     Route::get('/linis/inspections/{id}/evidence',[LinisController::class,'evidence'])->name('linis.evidence');
     Route::get('/linis/{module}',[LinisController::class,'index'])->whereIn('module',['households','inspections','weigh-ins'])->name('linis.index');
