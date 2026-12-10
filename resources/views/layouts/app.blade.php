@@ -5,6 +5,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') | {{ config('app.name') }}</title>
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#16745e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="LINIS">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <script src="{{ asset('assets/pwa.js') }}" defer></script>
     <script src="{{ asset('assets/password-toggle.js') }}" defer></script>
     <script src="{{ asset('assets/incident-evidence.js') }}" defer></script>
 </head>
