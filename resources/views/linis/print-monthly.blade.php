@@ -13,14 +13,15 @@
 <tr><th>Record-based diversion rate</th><td>{{ $results['diversion']===null?'No weigh-ins':number_format($results['diversion'],2).'%' }}</td></tr>
 </tbody></table>
 <h2>Breakdown by zone / purok</h2>
-<table><thead><tr><th>Zone</th><th>Inspections</th><th>Segregated</th><th>Segregation %</th><th>MRF kg</th><th>Diverted kg</th><th>Recorded diversion %</th></tr></thead><tbody>
+<table><thead><tr><th>Zone</th><th>Inspections</th><th>Segregated</th><th>Segregation %</th><th>Band</th><th>MRF kg</th><th>Diverted kg</th><th>Recorded diversion %</th></tr></thead><tbody>
 @foreach($results['zones'] as $row)
 <tr><td>{{ $row['zone']->name }}</td><td>{{ $row['inspections'] }}</td><td>{{ $row['segregated'] }}</td>
-<td>{{ $row['compliance']===null?'—':number_format($row['compliance'],2) }}</td>
+<td>{{ $row['compliance']===null?'—':number_format($row['compliance'],2) }}</td><td>{{ \App\Support\Compliance::label($row['color']) }}</td>
 <td>{{ number_format($row['mrf_kg'],3) }}</td><td>{{ number_format($row['diverted_kg'],3) }}</td>
 <td>{{ $row['diversion']===null?'—':number_format($row['diversion'],2) }}</td></tr>
 @endforeach
 </tbody></table>
+<p>Compliance bands: {{ \App\Support\Compliance::legend() }}.</p>
 <p>Rate definitions: segregation = segregated inspection entries ÷ all observed inspection entries; record-based diversion = diverted MRF kilograms ÷ received MRF kilograms. Missing observations are shown as no data, not zero compliance.</p>
 <p class="foot"><strong>Review:</strong> ____________________ &nbsp; <strong>Date:</strong> ____________________</p>
 @endsection

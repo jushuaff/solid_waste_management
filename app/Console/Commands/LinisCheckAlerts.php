@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 use App\Models\{Notice, PickupInspection, Report, Role, Schedule, ScheduleException, User, Zone};
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
-use App\Support\MongoErrors;
+use App\Support\{Compliance,MongoErrors};
 
 /**
  * FR-06 automated LINIS alerts. Each alert has a stable alert_key per
@@ -67,7 +67,7 @@ class LinisCheckAlerts extends Command
     /** a. Red purok: compliance below the red threshold in both of the last two completed Monday–Sunday weeks. */
     private function redPuroks(bool $dry): void
     {
-        $red=(float)config('swm.compliance.amber_min',60);
+        $red=Compliance::amberMin();
         $thisWeek=now()->startOfWeek(Carbon::MONDAY);
         $w2start=$thisWeek->copy()->subWeek();
         $w1start=$thisWeek->copy()->subWeeks(2);

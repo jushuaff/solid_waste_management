@@ -2118,3 +2118,10 @@ a.btn, a.btn:hover, a.btn:focus-visible,
 .offline-status .offline-problem{color:#a93633}
 .offline-status .offline-failed{flex-basis:100%;color:#a93633}
 .offline-status .offline-failed ul{margin:6px 0 0;padding-left:18px}
+
+/* FR-05 compliance badges: every band has an explicit colour */
+.badge.green{background:#d7f2e4;color:#0d5e49;box-shadow:inset 0 0 0 1px #9fd8bf}
+.badge.compliance-badge.amber{box-shadow:inset 0 0 0 1px #ecc98c}
+.badge.compliance-badge.red{box-shadow:inset 0 0 0 1px #e6b3af}
+.badge.compliance-badge.grey{box-shadow:inset 0 0 0 1px #cfdad7}
+.compliance-legend{font-size:12px;margin:-4px 0 12px}

@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Models\{User,Zone,PickupInspection,MrfWeighIn};
+use App\Support\Compliance;
 use Carbon\CarbonInterface;
 
 class LinisMetrics
@@ -30,7 +31,7 @@ class LinisMetrics
             $total=(float)$mrf->sum('weight_kg');$diverted=(float)$mrf->sum('diverted_kg');
             $compliance=$count>0?round(100*$passes/$count,2):null;
             $diversion=$total>0?round(100*$diverted/$total,2):null;
-            $color=$compliance===null?'grey':($compliance>=80?'green':($compliance>=60?'yellow':'red'));
+            $color=Compliance::band($compliance);
             $rows[]=['zone'=>$zone,'inspections'=>$count,'segregated'=>$passes,'compliance'=>$compliance,
                 'mrf_kg'=>round($total,3),'diverted_kg'=>round($diverted,3),
                 'diversion'=>$diversion,'color'=>$color];
@@ -43,6 +44,7 @@ class LinisMetrics
             'mrf_kg'=>round($kgTotal,3),
             'diverted_kg'=>round($kgDiverted,3),
             'diversion'=>$kgTotal>0?round(100*$kgDiverted/$kgTotal,2):null,
+            'color'=>Compliance::band($insTotal>0?round(100*$insPass/$insTotal,2):null),
             'from'=>$from,'to'=>$to];
     }
 }
