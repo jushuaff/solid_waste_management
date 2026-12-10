@@ -10,6 +10,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="LINIS">
+    <link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <script src="{{ asset('assets/pwa.js') }}" defer></script>
@@ -25,7 +26,7 @@
 <body>
 <div class="app">
     <aside class="side" id="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}"><span class="mark">♻</span><div class="logo-line">LINIS<small>Barangay Solid Waste Collection &amp; Monitoring</small></div></a>
+        <a class="brand" href="{{ route('dashboard') }}"><span class="mark"><x-logo :size="30" /></span><div class="logo-line">LINIS<small>Barangay Solid Waste Collection &amp; Monitoring</small></div></a>
         <nav class="site-nav">
             <div class="navHead">GENERAL</div>
             <a class="navitem {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="ico">▦</span> Dashboard</a>

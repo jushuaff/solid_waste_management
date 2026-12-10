@@ -2187,3 +2187,7 @@ body,button,input,select,textarea{font-family:'Instrument Sans','Segoe UI',Arial
 }
 @media(max-width:690px){.topbar .header-notification{display:none}}
 .badge.compliance-badge{white-space:nowrap}
+
+/* LINIS logo mark: icon only, no background block */
+.mark{background:none;width:auto;height:auto;border-radius:0;color:#3fd0a6;flex:0 0 auto}
+.mark .linis-logo{display:block}
