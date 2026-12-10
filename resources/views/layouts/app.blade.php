@@ -126,6 +126,55 @@
         </div>
     </main>
 </div>
+@php
+    $navRole=auth()->user()->role_code;
+    $navIcons=[
+        'home'=>'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+        'report'=>'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+        'list'=>'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+        'check'=>'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
+        'chart'=>'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+        'calendar'=>'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        'bell'=>'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    ];
+    $navItems=match($navRole){
+        'resident'=>[
+            ['Home','dashboard',[],'home','dashboard'],
+            ['Report','reports.create',[],'report','reports.create'],
+            ['My Reports','reports.index',[],'list','reports.index|reports.show|reports.edit'],
+            ['Alerts','notifications.index',[],'bell','notifications.*'],
+        ],
+        'eco_aide'=>[
+            ['Home','dashboard',[],'home','dashboard'],
+            ['Log Pickup','linis.create',['inspections'],'check','linis.create|linis.index|linis.edit'],
+            ['Compliance','linis.dashboard',[],'chart','linis.dashboard'],
+            ['Alerts','notifications.index',[],'bell','notifications.*'],
+        ],
+        'crew'=>[
+            ['Home','dashboard',[],'home','dashboard'],
+            ['My Tasks','reports.index',[],'list','reports.*'],
+            ['Schedule','schedules.index',[],'calendar','schedules.*'],
+            ['Alerts','notifications.index',[],'bell','notifications.*'],
+        ],
+        default=>[
+            ['Home','dashboard',[],'home','dashboard'],
+            ['Reports','reports.index',[],'list','reports.*'],
+            ['Compliance','linis.dashboard',[],'chart','linis.*'],
+            ['Alerts','notifications.index',[],'bell','notifications.*'],
+        ],
+    };
+@endphp
+<nav class="bottom-nav" aria-label="Main">
+    @foreach($navItems as [$navLabel,$navRoute,$navParams,$navIcon,$navActive])
+    <a href="{{ route($navRoute,$navParams) }}" class="bottom-nav-item {{ request()->routeIs(...explode('|',$navActive)) ? 'active' : '' }}" @if(request()->routeIs(...explode('|',$navActive))) aria-current="page" @endif>
+        <span class="bottom-nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $navIcons[$navIcon] !!}</svg>
+            @if($navIcon==='bell' && ($unreadNotificationCount??0)>0)<span class="notification-dot" aria-label="Unread notifications"></span>@endif
+        </span>
+        <span class="bottom-nav-label">{{ $navLabel }}</span>
+    </a>
+    @endforeach
+</nav>
 <script>document.addEventListener('click',function(e){const aside=document.getElementById('sidebar');if(window.innerWidth<690&&aside.classList.contains('open')&&!aside.contains(e.target)&&!e.target.closest('.mobilemenu'))aside.classList.remove('open')});</script>
 <script>
 (function () {

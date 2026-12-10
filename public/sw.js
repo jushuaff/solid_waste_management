@@ -6,7 +6,7 @@
  * - Never intercepts POST/PUT/DELETE: offline pickups are queued by
  *   /assets/offline-inspections.js and sent with a client UUID instead.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC_CACHE = 'linis-static-' + VERSION;
 const PAGE_CACHE = 'linis-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -18,6 +18,8 @@ const APP_SHELL = [
   '/assets/offline-inspections.js',
   '/assets/password-toggle.js',
   '/assets/incident-evidence.js',
+  '/fonts/instrument-sans-normal-latin.woff2',
+  '/fonts/instrument-sans-normal-latin-ext.woff2',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
 ];
@@ -49,7 +51,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(networkFirstPage(request, url));
     return;
   }
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname === '/manifest.json') {
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/fonts/') || url.pathname === '/manifest.json') {
     event.respondWith(staleWhileRevalidate(request));
   }
 });

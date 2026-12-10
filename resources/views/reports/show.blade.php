@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Report '.$report->tracking_id)
 @section('content')
-<div class="heading"><div><span class="eyebrow">REPORT TRACKING</span><h1>{{$report->tracking_id}}</h1><p>Case status, assigned personnel and recorded outcome.</p></div><div class="actions"><span class="badge">{{$report->current_status}}</span>@if($report->escalated_at && !in_array($report->current_status,['Resolved','Closed','Rejected'],true))<span class="badge red" title="Unresolved 48 hours after submission">Escalated to {{ $report->escalated_to ?? 'BESWMC Chair' }}</span>@endif<a target="_blank" rel="noopener" class="btn outline" href="{{route('reports.print',$report)}}">Preview PDF</a>
+<div class="heading"><div><span class="eyebrow">REPORT TRACKING</span><h1>{{$report->tracking_id}}</h1><p>Case status, assigned personnel and recorded outcome.</p></div><div class="actions"><span class="badge status-pill {{ \App\Support\StatusColor::for($report->current_status) }}">{{$report->current_status}}</span>@if($report->escalated_at && !in_array($report->current_status,['Resolved','Closed','Rejected'],true))<span class="badge red" title="Unresolved 48 hours after submission">Escalated to {{ $report->escalated_to ?? 'BESWMC Chair' }}</span>@endif<a target="_blank" rel="noopener" class="btn outline" href="{{route('reports.print',$report)}}">Preview PDF</a>
 <a class="btn outline" href="{{route('reports.print',['report'=>$report,'download'=>1])}}">Download PDF</a></div></div>
 <div class="actions" style="margin-bottom:15px">
 @if(auth()->user()->role_code==='resident' && $report->current_status==='Under Review')<a class="btn outline" href="{{route('reports.edit',$report)}}">Edit pending report</a>@endif
