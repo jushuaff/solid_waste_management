@@ -13,6 +13,12 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <script src="{{ asset('assets/pwa.js') }}" defer></script>
+    @if(in_array(auth()->user()->role_code,['superadmin','admin','coordinator','eco_aide','crew'],true))
+    <meta name="linis-user" content="{{ auth()->id() }}">
+    <meta name="linis-inspection-store" content="{{ route('linis.store','inspections') }}">
+    <meta name="linis-sync-token" content="{{ route('linis.sync-token') }}">
+    <script src="{{ asset('assets/offline-inspections.js') }}" defer></script>
+    @endif
     <script src="{{ asset('assets/password-toggle.js') }}" defer></script>
     <script src="{{ asset('assets/incident-evidence.js') }}" defer></script>
 </head>

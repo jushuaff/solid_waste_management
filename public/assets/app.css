@@ -2111,3 +2111,10 @@ a.btn, a.btn:hover, a.btn:focus-visible,
     .fee-online-action > .btn { width: 100%; }
     .fee-review-panel { width: min(360px,86vw); }
 }
+
+/* LINIS offline pickup queue (NFR-01) */
+.offline-status{background:#fff8e8;border:1px solid #f1dfbd;color:#6b4a12;border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.offline-status[hidden]{display:none}
+.offline-status .offline-problem{color:#a93633}
+.offline-status .offline-failed{flex-basis:100%;color:#a93633}
+.offline-status .offline-failed ul{margin:6px 0 0;padding-left:18px}

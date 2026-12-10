@@ -6,7 +6,7 @@
  * - Never intercepts POST/PUT/DELETE: offline pickups are queued by
  *   /assets/offline-inspections.js and sent with a client UUID instead.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = 'linis-static-' + VERSION;
 const PAGE_CACHE = 'linis-pages-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -15,6 +15,7 @@ const APP_SHELL = [
   '/manifest.json',
   '/assets/app.css',
   '/assets/pwa.js',
+  '/assets/offline-inspections.js',
   '/assets/password-toggle.js',
   '/assets/incident-evidence.js',
   '/icons/icon-192.png',

@@ -10,7 +10,7 @@
       navigator.serviceWorker.ready.then(function (reg) {
         if (reg.active) reg.active.postMessage('linis:clear-pages');
       });
-      if (window.caches) caches.delete('linis-pages-v1');
+      if (window.caches) caches.keys().then(function (keys) { keys.filter(function (k) { return k.indexOf('linis-pages-') === 0; }).forEach(function (k) { caches.delete(k); }); });
     }
   });
 }());

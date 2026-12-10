@@ -3,7 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\{Household, PickupInspection, MrfWeighIn, Zone, WasteCategory, User};
 use App\Services\{LinisMetrics,ReportPdf,NoticeService};
-use App\Support\TableSorting;
+use App\Support\{MongoErrors,TableSorting};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -141,6 +141,17 @@ class LinisController extends Controller
 
     private function validated(Request $request,string $module):array
     {
+        if($module==='inspections'){
+            // Eco-aide one-tap buttons send quick_segregated instead of the select value.
+            if($request->filled('quick_segregated'))$request->merge(['segregated'=>$request->input('quick_segregated')]);
+            // Offline/quick entries are stamped by the phone clock: allow a few minutes of clock drift.
+            if($request->filled('client_uuid') && $request->filled('inspected_at')){
+                try{
+                    $at=\Carbon\Carbon::parse((string)$request->input('inspected_at'));
+                    if($at->isFuture() && $at->lte(now()->addMinutes(10)))$request->merge(['inspected_at'=>now()->format('Y-m-d H:i:s')]);
+                }catch(\Throwable){}
+            }
+        }
         $base=['zone_id'=>'required|string'];
         $rules=match($module){
             'households'=>[
@@ -152,6 +163,7 @@ class LinisController extends Controller
                 'household_id'=>'nullable|string',
                 'inspected_at'=>'required|date|before_or_equal:now',
                 'segregated'=>'required|boolean',
+                'client_uuid'=>'nullable|uuid',
                 'note'=>'nullable|string|max:2000',
                 'photo'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:4096'],
             'weigh-ins'=>[
@@ -182,6 +194,8 @@ class LinisController extends Controller
             }
             $data['segregated']=$request->boolean('segregated');
             $data['inspected_at']=\Carbon\Carbon::parse($data['inspected_at']);
+            if(!empty($data['client_uuid']))$data['client_uuid']=strtolower($data['client_uuid']);
+            else unset($data['client_uuid']);
         } else {
             abort_unless(WasteCategory::whereKey($data['category_id'])->where('is_active',true)->exists(),422,'Invalid waste category.');
             if((float)$data['diverted_kg']>(float)$data['weight_kg'])throw ValidationException::withMessages(['diverted_kg'=>'Diverted weight cannot exceed the total weight.']);
@@ -196,6 +210,11 @@ class LinisController extends Controller
     {
         $this->authorizeModule($request,$module,true);
         $model=$this->model($module);
+        // Idempotent offline sync: an entry already stored under this client UUID is reported as saved.
+        if($module==='inspections' && Str::isUuid((string)$request->input('client_uuid'))){
+            $existing=PickupInspection::where('client_uuid',strtolower((string)$request->input('client_uuid')))->first();
+            if($existing)return $this->inspectionSaved($request,$existing,true);
+        }
         $data=$this->validated($request,$module);
         if($module==='households'){
             $data['reference']=trim($data['reference']);
@@ -209,11 +228,46 @@ class LinisController extends Controller
         } else $data['recorded_by']=(string)$request->user()->id;
         $data['change_history']=[];
         try {$record=$model::create($data);}
-        catch(\Throwable $e){if(!empty($data['photo_path']))Storage::disk('local')->delete($data['photo_path']);throw $e;}
+        catch(\Throwable $e){
+            if(!empty($data['photo_path']))Storage::disk('local')->delete($data['photo_path']);
+            // Two uploads of the same offline entry raced: the unique index kept exactly one.
+            if(!empty($data['client_uuid']) && MongoErrors::isDuplicateKey($e)){
+                $existing=PickupInspection::where('client_uuid',$data['client_uuid'])->first();
+                if($existing)return $this->inspectionSaved($request,$existing,true);
+            }
+            throw $e;
+        }
         if($module==='inspections' && !$record->segregated){
             $notices->segregationAlert((string)$record->zone_id,(string)$record->id);
         }
+        if($module==='inspections')return $this->inspectionSaved($request,$record,false);
         return redirect()->route('linis.index',$module)->with('status','Record saved.');
+    }
+
+    /** Same outcome for a new and an already-synced entry, so retries are safe (TC-09). */
+    private function inspectionSaved(Request $request,PickupInspection $record,bool $duplicate)
+    {
+        $message=$duplicate?'This inspection was already saved; no duplicate was created.'
+            :($record->segregated?'Inspection saved: properly segregated.':'Inspection saved: not segregated.');
+        if($request->expectsJson()){
+            // Only interactive saves that navigate to the list need the flash message.
+            if($request->header('X-LINIS-Flash')==='1')session()->flash('status',$message);
+            return response()->json([
+                'status'=>$duplicate?'duplicate':'created',
+                'id'=>(string)$record->id,
+                'client_uuid'=>$record->client_uuid,
+                'message'=>$message,
+                'redirect'=>route('linis.index','inspections'),
+            ],$duplicate?200:201);
+        }
+        return redirect()->route('linis.index','inspections')->with('status',$message);
+    }
+
+    /** Fresh CSRF token for background sync from a page that may have been loaded from the offline cache. */
+    public function syncToken(Request $request)
+    {
+        $this->authorizeModule($request,'inspections',true);
+        return response()->json(['token'=>csrf_token()])->header('Cache-Control','no-store');
     }
 
     public function update(Request $request,string $module,string $id,NoticeService $notices)
@@ -221,6 +275,7 @@ class LinisController extends Controller
         $record=$this->find($request,$module,$id,true);
         abort_if($record->archived_at,403);
         $data=$this->validated($request,$module);
+        unset($data['client_uuid']);
         if($module==='households'){
             $duplicate=Household::where('zone_id',$data['zone_id'])->where('reference',$data['reference'])->first();
             if($duplicate && (string)$duplicate->id!==(string)$record->id)throw ValidationException::withMessages(['reference'=>'Household reference already exists in this zone.']);
