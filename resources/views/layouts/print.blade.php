@@ -25,7 +25,7 @@ tr { page-break-inside:avoid; }
 </head>
 <body>
 <header>
-<p class="system">Barangay Solid Waste Collection &amp; Monitoring System</p>
+<p class="system">LINIS · Barangay Solid Waste Collection &amp; Monitoring</p>
 <h1>@yield('title')</h1>
 <p class="muted">Generated {{now()->format('F j, Y - g:i A')}} · {{config('app.name')}}</p>
 </header>

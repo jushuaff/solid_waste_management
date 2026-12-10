@@ -7,5 +7,5 @@ class ResetPasswordMail extends Mailable
 {
     use Queueable,SerializesModels;
     public function __construct(public string $url) {}
-    public function build(){return $this->subject('Reset your Barangay SWM password')->view('auth.reset-mail')->with(['resetUrl'=>$this->url]);}
+    public function build(){return $this->subject('Reset your LINIS password')->view('auth.reset-mail')->with(['resetUrl'=>$this->url]);}
 }

@@ -25,7 +25,7 @@
 <body>
 <div class="app">
     <aside class="side" id="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}"><span class="mark">♻</span><div class="logo-line">BARANGAY SWM<small>Collection &amp; Monitoring</small></div></a>
+        <a class="brand" href="{{ route('dashboard') }}"><span class="mark">♻</span><div class="logo-line">LINIS<small>Barangay Solid Waste Collection &amp; Monitoring</small></div></a>
         <nav class="site-nav">
             <div class="navHead">GENERAL</div>
             <a class="navitem {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="ico">▦</span> Dashboard</a>
@@ -101,7 +101,7 @@
     <main class="main">
         <header class="topbar"><div style="display:flex;align-items:center;gap:11px">
             <button class="btn small mobilemenu" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle navigation">☰</button>
-            <div class="crumb">Barangay SWM / <strong>@yield('title','Dashboard')</strong></div>
+            <div class="crumb">LINIS / <strong>@yield('title','Dashboard')</strong></div>
             </div><div class="topR">
                 <a class="header-notification" href="{{route('notifications.index')}}"
                    title="{{($unreadNotificationCount??0)>0?'You have unread notifications':'Notifications'}}"
@@ -122,7 +122,7 @@
             @if(session('warning'))<div class="alert bad" role="alert">{{ session('warning') }}</div>@endif
             @if($errors->any())<div class="alert bad" role="alert"><strong>Please correct the following:</strong><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
             @yield('content')
-            <p class="footnote">Barangay Solid Waste Collection &amp; Monitoring</p>
+            <p class="footnote">LINIS · Barangay Solid Waste Collection &amp; Monitoring</p>
         </div>
     </main>
 </div>

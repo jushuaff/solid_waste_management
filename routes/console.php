@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Artisan;
-Artisan::command('swm:about',function(){ $this->info('Barangay SWM · Laravel + MongoDB'); });
+Artisan::command('swm:about',function(){ $this->info('LINIS · Barangay Solid Waste Collection & Monitoring · Laravel + MongoDB'); });
 
 
 // Run "php artisan schedule:run" every minute through Windows Task Scheduler or cron.
