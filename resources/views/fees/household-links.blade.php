@@ -64,7 +64,7 @@
                             @if($staff && $entry->status==='pending')
                                 <p class="muted">Check identity and address against Household Registry. Choose an existing household or register a verified new household directly here.</p>
                                 <a class="btn outline small" href="{{route('linis.index','households')}}">Open Household Registry</a>
-                                <form method="POST" action="{{route('fees.household-links.review',$entry->id)}}" class="stack">
+                                <form method="POST" action="{{route('fees.household-links.review',$entry->id)}}" class="stack" data-household-review-form>
                                     @csrf
                                     <label class="field">Decision
                                         <select class="form-control" name="decision" required>
@@ -94,7 +94,7 @@
                                         <input class="form-control" name="household_reference" maxlength="100" value="{{$entry->reference}}">
                                     </label>
                                     <label class="field">New household verified address
-                                        <input class="form-control" name="household_location" maxlength="250" value="{{$entry->location}}">
+                                        <input class="form-control" name="household_location" minlength="5" maxlength="250" value="{{$entry->location}}">
                                         <small class="muted">For new households only. Confirm the reference and address before registering.</small>
                                     </label>
                                     <label class="checkline">
@@ -125,4 +125,7 @@
     </div>
     <div class="pager">{{$requests->links('components.pagination')}}</div>
 </div>
+@endsection
+@section('scripts')
+<script src="{{ asset('assets/household-review-form.js') }}" defer></script>
 @endsection
