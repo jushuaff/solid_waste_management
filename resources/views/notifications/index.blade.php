@@ -7,6 +7,12 @@
         <h1>Notifications</h1>
         <p>Reports, collection schedules, household linking, payment reviews and barangay announcements.</p>
     </div>
+    @if(auth()->user()->canAdmin())
+    <form method="POST" action="{{ route('linis.alerts.run') }}" class="actions">
+        @csrf
+        <button class="btn primary" type="submit" title="Check for red puroks, missed collections and reports unresolved after 48 hours">Run LINIS alert checks</button>
+    </form>
+    @endif
 </div>
 <div class="card">
     <div class="notifications-list">

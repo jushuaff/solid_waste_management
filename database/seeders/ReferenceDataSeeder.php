@@ -1,14 +1,13 @@
 <?php
 namespace Database\Seeders;
-use App\Models\{Zone,WasteCategory};
+use App\Models\WasteCategory;
 use Illuminate\Database\Seeder;
 class ReferenceDataSeeder extends Seeder
 {
     public function run(): void
     {
-        if(Zone::count()===0){
-            Zone::create(['name'=>'Sample Zone A','description'=>'Replace with approved zone name','is_active'=>true]);
-        }
+        // Zones (puroks) are created by an administrator under Administration → Collection Zones,
+        // or by the opt-in demo seeder. No placeholder zone is seeded.
         foreach ([['Residual / Regular','residual','City / Municipality'],
                   ['Reusable / Recyclable','recyclable','Barangay / local partner'],
                   ['Biodegradable / Compostable','biodegradable','Barangay']] as $category){

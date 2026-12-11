@@ -5,13 +5,28 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') | {{ config('app.name') }}</title>
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#16745e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="LINIS">
+    <link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <script src="{{ asset('assets/pwa.js') }}" defer></script>
+    @if(in_array(auth()->user()->role_code,['superadmin','admin','coordinator','eco_aide','crew'],true))
+    <meta name="linis-user" content="{{ auth()->id() }}">
+    <meta name="linis-inspection-store" content="{{ route('linis.store','inspections') }}">
+    <meta name="linis-sync-token" content="{{ route('linis.sync-token') }}">
+    <script src="{{ asset('assets/offline-inspections.js') }}" defer></script>
+    @endif
     <script src="{{ asset('assets/password-toggle.js') }}" defer></script>
     <script src="{{ asset('assets/incident-evidence.js') }}" defer></script>
 </head>
 <body>
 <div class="app">
     <aside class="side" id="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}"><span class="mark">♻</span><div class="logo-line">BARANGAY SWM<small>Collection &amp; Monitoring</small></div></a>
+        <a class="brand" href="{{ route('dashboard') }}"><span class="mark"><x-logo :size="30" /></span><div class="logo-line">LINIS<small>Barangay Solid Waste Collection &amp; Monitoring</small></div></a>
         <nav class="site-nav">
             <div class="navHead">GENERAL</div>
             <a class="navitem {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="ico">▦</span> Dashboard</a>
@@ -87,7 +102,7 @@
     <main class="main">
         <header class="topbar"><div style="display:flex;align-items:center;gap:11px">
             <button class="btn small mobilemenu" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle navigation">☰</button>
-            <div class="crumb">Barangay SWM / <strong>@yield('title','Dashboard')</strong></div>
+            <div class="crumb">LINIS / <strong>@yield('title','Dashboard')</strong></div>
             </div><div class="topR">
                 <a class="header-notification" href="{{route('notifications.index')}}"
                    title="{{($unreadNotificationCount??0)>0?'You have unread notifications':'Notifications'}}"
@@ -108,10 +123,59 @@
             @if(session('warning'))<div class="alert bad" role="alert">{{ session('warning') }}</div>@endif
             @if($errors->any())<div class="alert bad" role="alert"><strong>Please correct the following:</strong><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
             @yield('content')
-            <p class="footnote">Barangay Solid Waste Collection &amp; Monitoring</p>
+            <p class="footnote">LINIS · Barangay Solid Waste Collection &amp; Monitoring</p>
         </div>
     </main>
 </div>
+@php
+    $navRole=auth()->user()->role_code;
+    $navIcons=[
+        'home'=>'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+        'report'=>'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+        'list'=>'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+        'check'=>'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
+        'chart'=>'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+        'calendar'=>'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        'bell'=>'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    ];
+    $navItems=match($navRole){
+        'resident'=>[
+            ['Home','dashboard',[],'home','dashboard'],
+            ['Report','reports.create',[],'report','reports.create'],
+            ['My Reports','reports.index',[],'list','reports.index|reports.show|reports.edit'],
+            ['Alerts','notifications.index',[],'bell','notifications.*'],
+        ],
+        'eco_aide'=>[
+            ['Home','dashboard',[],'home','dashboard'],
+            ['Log Pickup','linis.create',['inspections'],'check','linis.create|linis.index|linis.edit'],
+            ['Compliance','linis.dashboard',[],'chart','linis.dashboard'],
+            ['Alerts','notifications.index',[],'bell','notifications.*'],
+        ],
+        'crew'=>[
+            ['Home','dashboard',[],'home','dashboard'],
+            ['My Tasks','reports.index',[],'list','reports.*'],
+            ['Schedule','schedules.index',[],'calendar','schedules.*'],
+            ['Alerts','notifications.index',[],'bell','notifications.*'],
+        ],
+        default=>[
+            ['Home','dashboard',[],'home','dashboard'],
+            ['Reports','reports.index',[],'list','reports.*'],
+            ['Compliance','linis.dashboard',[],'chart','linis.*'],
+            ['Alerts','notifications.index',[],'bell','notifications.*'],
+        ],
+    };
+@endphp
+<nav class="bottom-nav" aria-label="Main">
+    @foreach($navItems as [$navLabel,$navRoute,$navParams,$navIcon,$navActive])
+    <a href="{{ route($navRoute,$navParams) }}" class="bottom-nav-item {{ request()->routeIs(...explode('|',$navActive)) ? 'active' : '' }}" @if(request()->routeIs(...explode('|',$navActive))) aria-current="page" @endif>
+        <span class="bottom-nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $navIcons[$navIcon] !!}</svg>
+            @if($navIcon==='bell' && ($unreadNotificationCount??0)>0)<span class="notification-dot" aria-label="Unread notifications"></span>@endif
+        </span>
+        <span class="bottom-nav-label">{{ $navLabel }}</span>
+    </a>
+    @endforeach
+</nav>
 <script>document.addEventListener('click',function(e){const aside=document.getElementById('sidebar');if(window.innerWidth<690&&aside.classList.contains('open')&&!aside.contains(e.target)&&!e.target.closest('.mobilemenu'))aside.classList.remove('open')});</script>
 <script>
 (function () {

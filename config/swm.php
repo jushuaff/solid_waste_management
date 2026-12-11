@@ -6,5 +6,7 @@ return [
  'roles'=>['superadmin','admin','coordinator','crew','eco_aide','resident'],
  'collection_methods'=>['designated_point'=>'Designated collection point','truck_handover'=>'Meet the collection truck','curbside'=>'Curbside / house-front pickup'],
  'days'=>[0=>'Sunday',1=>'Monday',2=>'Tuesday',3=>'Wednesday',4=>'Thursday',5=>'Friday',6=>'Saturday'],
+ // FR-05 compliance bands used by the dashboard, alerts and monthly PDF (percent).
+ 'compliance'=>['green_min'=>80,'amber_min'=>60],
  'report_statuses'=>['Submitted','Under Review','Verified','Rejected','Assigned','In Progress','Resolved','Exception','Closed'],
 ];

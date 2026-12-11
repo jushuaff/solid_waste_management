@@ -17,7 +17,7 @@
 <x-sortable-th key-name="incident_date" label="Incident Date" />
 <x-sortable-th key-name="status" label="Status" />
 <th scope="col">Actions</th></tr></thead><tbody>
-@forelse($reports as $report)<tr><td><strong>{{$report->tracking_id}}</strong><div class="help">{{ ($report->incident_type??'missed_collection')==='illegal_dumping'?'Illegal dumping':'Missed pickup' }} · {{optional($report->submitted_at)->format('M d, Y')?:$report->submitted_at}}</div></td><td>{{$report->zone?->name}}<div class="help">{{$report->location}}</div></td><td>{{$report->incident_date}}</td><td><span class="pill">{{$report->current_status}}</span></td><td><a class="btn small outline" href="{{route('reports.show',$report)}}">Open report</a></td></tr>
+@forelse($reports as $report)<tr><td><strong>{{$report->tracking_id}}</strong><div class="help">{{ ($report->incident_type??'missed_collection')==='illegal_dumping'?'Illegal dumping':'Missed pickup' }} · {{optional($report->submitted_at)->format('M d, Y')?:$report->submitted_at}}</div></td><td>{{$report->zone?->name}}<div class="help">{{$report->location}}</div></td><td>{{$report->incident_date}}</td><td><span class="pill status-pill {{ \App\Support\StatusColor::for($report->current_status) }}">{{$report->current_status}}</span></td><td><a class="btn small outline" href="{{route('reports.show',$report)}}">Open report</a></td></tr>
 @empty<tr><td colspan="5"><p class="muted">No reports match these filters.</p></td></tr>@endforelse</tbody></table></div>
 <div class="pager">{{$reports->links('components.pagination')}}</div></div>
 @endsection
