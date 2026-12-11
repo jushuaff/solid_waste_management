@@ -1,12 +1,13 @@
-# Vercel Container runtime (beta) — Laravel 13 + MongoDB + FrankenPHP.
-# Dockerfile.vercel takes precedence over framework auto-detection.
-FROM dunglas/frankenphp:1-php8.4-alpine
+# Vercel Container runtime — Laravel 13 + MongoDB + FrankenPHP.
+# Use the Debian/glibc image (not Alpine/musl) for PHP native extension compatibility.
+FROM dunglas/frankenphp:1-php8.4
 
 WORKDIR /app
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions mongodb gd intl zip bcmath opcache
+    && install-php-extensions mongodb-2.5.10
+RUN install-php-extensions gd intl zip bcmath opcache \
+    && php -m | grep -qi '^mongodb$'
 
-# Build dependencies during image creation, never during an HTTP request.
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY . /app
 RUN mkdir -p storage/app/private storage/framework/cache/data storage/framework/views storage/framework/sessions storage/logs bootstrap/cache \
@@ -15,7 +16,6 @@ RUN mkdir -p storage/app/private storage/framework/cache/data storage/framework/
 
 COPY Caddyfile.vercel /etc/caddy/Caddyfile
 
-# Actual production secrets are configured in the Vercel project environment.
 ENV PORT=80 \
     APP_ENV=production \
     APP_DEBUG=false \
