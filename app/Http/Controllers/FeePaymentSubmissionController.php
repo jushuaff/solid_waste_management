@@ -203,12 +203,12 @@ class FeePaymentSubmissionController extends Controller
         $mime=(string)$entry->receipt_mime;
         $isImage=in_array($mime,['image/jpeg','image/png','image/webp'],true);
         $extension=$mime==='application/pdf'?'pdf':($mime==='image/png'?'png':($mime==='image/webp'?'webp':'jpg'));
-        return response()->file(Storage::disk('local')->path($path),[
+        return Storage::disk('local')->response($path,'payment-proof-'.$entry->submission_code.'.'.$extension,[
             'Content-Type'=>$mime,
-            'Content-Disposition'=>($isImage?'inline':'attachment').'; filename="payment-proof-'.$entry->submission_code.'.'.$extension.'"',
+            // The filesystem response sets the correct filename and disposition.
             'Cache-Control'=>'private, no-store, max-age=0',
             'X-Content-Type-Options'=>'nosniff',
-        ]);
+        ],$isImage?'inline':'attachment');
     }
 
     private function purgeVerifiedReceipt(FeePaymentSubmission $entry):void
