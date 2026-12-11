@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Report,Zone,WasteCategory,Schedule,StatusHistory,User,Assignment,IncidentMedia};
-use App\Services\{ReportWorkflow,ReportPdf,IncidentEvidence,IncidentAccess,NoticeService};
+use App\Services\{ReportWorkflow,ReportPdf,IncidentEvidence,IncidentAccess,NoticeService,IncidentSchedule};
 use App\Support\TableSorting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -47,7 +47,7 @@ class ReportController extends Controller
         $user=$request->user();
         abort_unless($user->role_code==='resident',403);
         $zones=Zone::where('is_active',true)->get();$categories=WasteCategory::where('is_active',true)->get();
-        $schedules=Schedule::where('publication_status','published')->where('zone_id',(string)$user->zone_id)->get();
+        $schedules=Schedule::where('publication_status','published')->where('zone_id',(string)$user->zone_id)->with('category')->orderBy('weekday')->orderBy('start_time')->get();
         return view('reports.create',compact('zones','categories','schedules'));
     }
     public function store(Request $request,ReportWorkflow $workflow,IncidentEvidence $evidence)
@@ -61,11 +61,8 @@ class ReportController extends Controller
           'latitude'=>'nullable|required_if:incident_type,illegal_dumping|numeric|between:-90,90',
           'longitude'=>'nullable|required_if:incident_type,illegal_dumping|numeric|between:-180,180']);
         if((string)$request->user()->zone_id!==$data['zone_id'])throw ValidationException::withMessages(['zone_id'=>'Reports must use the zone assigned to your account.']);
-        if(!Zone::find($data['zone_id'])||!WasteCategory::find($data['category_id']))throw ValidationException::withMessages(['category_id'=>'Select a valid zone and waste category.']);
-        if(!empty($data['schedule_id'])){
-            $schedule=Schedule::find($data['schedule_id']);
-            if(!$schedule || $schedule->zone_id!==$data['zone_id'] || $schedule->category_id!==$data['category_id'] || $schedule->publication_status!=='published')throw ValidationException::withMessages(['schedule_id'=>'Please choose a matching published schedule.']);
-        }
+        if(!Zone::whereKey($data['zone_id'])->where('is_active',true)->exists() || !WasteCategory::whereKey($data['category_id'])->where('is_active',true)->exists())throw ValidationException::withMessages(['category_id'=>'Select an active zone and waste category.']);
+        IncidentSchedule::validate($data,(string)$request->user()->zone_id);
         if(\Illuminate\Support\Carbon::parse($data['incident_date'])->lt(now()->subDays(config('swm.max_report_age_days'))->startOfDay()))throw ValidationException::withMessages(['incident_date'=>'This date is outside the permitted reporting period.']);
         $uploads=$evidence->validateUploads($request);
         $report=$workflow->execute(function() use($request,$data,$workflow){
@@ -107,8 +104,9 @@ class ReportController extends Controller
         $report=Report::findOrFail($report);$this->authorizeReport($request,$report);
         abort_unless($request->user()->role_code==='resident' && $report->current_status==='Under Review',403,'Only an unreviewed report can be amended.');
         $categories=WasteCategory::where('is_active',true)->get();
+        $schedules=Schedule::where('publication_status','published')->where('zone_id',(string)$report->zone_id)->with('category')->orderBy('weekday')->orderBy('start_time')->get();
         $usage=$evidence->usage($report);
-        return view('reports.edit',compact('report','categories','usage'));
+        return view('reports.edit',compact('report','categories','schedules','usage'));
     }
     public function update(Request $request,string $report,IncidentEvidence $evidence,NoticeService $notices)
     {
@@ -119,11 +117,8 @@ class ReportController extends Controller
            'incident_type'=>'required|in:missed_collection,illegal_dumping',
            'latitude'=>'nullable|required_if:incident_type,illegal_dumping|numeric|between:-90,90',
            'longitude'=>'nullable|required_if:incident_type,illegal_dumping|numeric|between:-180,180']);
-        if(!WasteCategory::find($data['category_id']))throw ValidationException::withMessages(['category_id'=>'Please select a valid category.']);
-        if(!empty($data['schedule_id'])){
-            $schedule=Schedule::find($data['schedule_id']);
-            if(!$schedule || (string)$schedule->zone_id!==(string)$report->zone_id || (string)$schedule->category_id!==(string)$data['category_id'] || $schedule->publication_status!=='published')throw ValidationException::withMessages(['schedule_id'=>'Choose a matching published schedule.']);
-        }
+        if(!WasteCategory::whereKey($data['category_id'])->where('is_active',true)->exists())throw ValidationException::withMessages(['category_id'=>'Please select an active waste category.']);
+        IncidentSchedule::validate($data,(string)$report->zone_id);
         if(\Illuminate\Support\Carbon::parse($data['incident_date'])->lt(now()->subDays(config('swm.max_report_age_days'))->startOfDay()))throw ValidationException::withMessages(['incident_date'=>'This date is outside the allowed reporting window.']);
         $uploads=$evidence->validateUploads($request,$report);
         $fields=['location','description','incident_date','category_id','schedule_id','incident_type','latitude','longitude'];
