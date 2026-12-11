@@ -31,7 +31,7 @@ class IncidentMediaController extends Controller
             return $disk->download($item->storage_path,$item->original_name,$headers);
         }
         $headers['Content-Disposition']='inline';
-        return response()->file($disk->path($item->storage_path),$headers);
+        return $disk->response($item->storage_path,$item->original_name,$headers,'inline');
     }
 
     /** Residents may withdraw their own attachments only before staff action. */
