@@ -43,7 +43,7 @@
     if (first) {
         // Do not steal focus from an actively edited field; just place the error in view.
         window.requestAnimationFrame(function () {
-            first.scrollIntoView({ block: 'center', behavior: 'instant' });
+            first.scrollIntoView({ block: 'center', behavior: 'auto' });
         });
     }
 }());
