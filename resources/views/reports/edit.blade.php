@@ -7,7 +7,7 @@
 <option value="missed_collection" @selected(old('incident_type',$report->incident_type??'missed_collection')==='missed_collection')>Missed collection</option>
 <option value="illegal_dumping" @selected(old('incident_type',$report->incident_type)==='illegal_dumping')>Illegal dumping</option>
 </select></div>
-<div><label class="form-label">Incident date</label><input type="date" name="incident_date" id="edit_incident_date" class="form-control" max="{{now()->toDateString()}}" value="{{old('incident_date',$report->incident_date)}}" required></div>
+<div><label class="form-label" data-incident-date-label>Incident date *</label><input type="date" name="incident_date" id="edit_incident_date" class="form-control" max="{{now()->toDateString()}}" value="{{old('incident_date',$report->incident_date)}}" required><p class="help" data-incident-date-hint>For missed collection, choose the date the pickup was scheduled.</p></div>
 <div><label class="form-label">Waste category</label><select class="form-control" name="category_id" id="edit_incident_category_id" required>@foreach($categories as $c)<option value="{{$c->id}}" @selected((string)old('category_id',$report->category_id)===(string)$c->id)>{{$c->local_label}}</option>@endforeach</select></div>
 <div data-incident-schedule-row><label class="form-label" for="edit_incident_schedule_id">Applicable collection schedule (optional)</label>
 <select class="form-control" name="schedule_id" id="edit_incident_schedule_id">
