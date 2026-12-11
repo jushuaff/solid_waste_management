@@ -191,5 +191,7 @@
     }, { passive: true });
 }());
 </script>
+<script>window.LINIS_VALIDATION_ERRORS = @json($errors->messages());</script>
+<script src="{{ asset('assets/form-validation.js') }}" defer></script>
 @yield('scripts')
 </body></html>

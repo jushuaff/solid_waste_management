@@ -13,4 +13,6 @@
 @if(session('status'))<div class="alert good">{{session('status')}}</div>@endif
 @if($errors->any())<div class="alert bad">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
 @yield('content')
-</div><p style="text-align:center;color:#c5e8da;font-size:12px;margin-top:20px">Configurable scheduling, local rules and report tracking</p></div></div></body></html>
+</div><p style="text-align:center;color:#c5e8da;font-size:12px;margin-top:20px">Configurable scheduling, local rules and report tracking</p></div></div><script>window.LINIS_VALIDATION_ERRORS = @json($errors->messages());</script>
+<script src="{{ asset('assets/form-validation.js') }}" defer></script>
+</body></html>

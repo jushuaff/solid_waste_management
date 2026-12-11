@@ -40,7 +40,7 @@
 </select>
 <span class="hint">Only the linked resident can view this household's garbage-fee balance and city payment instructions. A resident must belong to the same zone.</span>
 </div>
-<div class="field full"><label class="checkline"><input type="checkbox" name="is_active" value="1" @checked(old('is_active',$record?->is_active??true))> Active household</label></div>
+<div class="field full"><input type="hidden" name="is_active" value="0"><label class="checkline"><input type="checkbox" name="is_active" value="1" @checked((bool)old('is_active',$record?->is_active??true))> Active household</label></div>
 @elseif($module==='inspections')
 <div class="field"><label for="inspected_at">Inspected at *</label>
 <input id="inspected_at" type="datetime-local" name="inspected_at" required value="{{ old('inspected_at',$record?->inspected_at?->format('Y-m-d\TH:i')??now()->format('Y-m-d\TH:i')) }}" @if(!$record && !old('inspected_at')) data-default-now @endif></div>
