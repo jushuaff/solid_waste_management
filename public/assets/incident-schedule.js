@@ -9,6 +9,8 @@
     const type = form.querySelector('[name="incident_type"]');
     const category = form.querySelector('[name="category_id"]');
     const date = form.querySelector('[name="incident_date"]');
+    const dateLabel = form.querySelector('[data-incident-date-label]');
+    const dateHint = form.querySelector('[data-incident-date-hint]');
     const schedule = form.querySelector('[name="schedule_id"]');
     const scheduleRow = form.querySelector('[data-incident-schedule-row]');
     const hint = form.querySelector('[data-incident-schedule-hint]');
@@ -24,6 +26,10 @@
 
     function refresh() {
         const missedCollection = type.value === 'missed_collection';
+        if (dateLabel) dateLabel.textContent = missedCollection ? 'Scheduled collection date *' : 'Incident date *';
+        if (dateHint) dateHint.textContent = missedCollection
+            ? 'Choose the date the pickup was supposed to happen, not the day you are submitting the report.'
+            : 'Choose the date you observed the illegal dumping or improper disposal.';
         if (latitude && longitude) {
             latitude.required = !missedCollection;
             longitude.required = !missedCollection;
