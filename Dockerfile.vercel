@@ -1,10 +1,14 @@
-# Vercel Container runtime (beta) — Laravel 13 + MongoDB + FrankenPHP.
+# Vercel Container runtime — Laravel 13 + MongoDB + FrankenPHP.
+# Prefer the official Debian variant for C-extension compilation.
 # Dockerfile.vercel takes precedence over framework auto-detection.
-FROM dunglas/frankenphp:1-php8.4-alpine
+FROM dunglas/frankenphp:1-php8.4-bookworm
 
 WORKDIR /app
+# Pin the MongoDB extension so its native libmongoc/libbson dependencies are
+# reproducible. The generic "mongodb" selector can resolve differently between builds.
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions mongodb gd intl zip bcmath opcache
+    && install-php-extensions mongodb-2.5.10 gd intl zip bcmath opcache \
+    && php -r 'if (!extension_loaded("mongodb")) { fwrite(STDERR, "MongoDB PHP extension missing\\n"); exit(1); } echo "MongoDB extension: ".phpversion("mongodb").PHP_EOL;'
 
 # Build dependencies during image creation, never during an HTTP request.
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
