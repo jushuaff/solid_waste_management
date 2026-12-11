@@ -16,7 +16,7 @@
 @foreach($recent as $r)<div class="listrow"><span class="roundico">◎</span><div class="listmain"><b><a href="{{route('reports.show',$r)}}">{{$r->tracking_id}}</a></b><small>{{$r->zone?->name}} · {{$r->location}}</small></div><span class="badge status-pill {{ \App\Support\StatusColor::for($r->current_status) }}">{{$r->current_status}}</span></div>@endforeach
 </div></div>
 <div class="stack"><div class="card"><h2 class="paneltitle">Quick guide</h2><div class="listrow"><span class="roundico">1</span><div class="listmain"><b>Check schedules</b><small>Day, time, waste type and collection method</small></div></div><div class="listrow"><span class="roundico">2</span><div class="listmain"><b>Read local rules</b><small>Understand what to prepare and where</small></div></div><div class="listrow"><span class="roundico">3</span><div class="listmain"><b>Report and track</b><small>Follow your incident through resolution</small></div></div></div>
-<div class="card"><div class="row-between"><h2 class="paneltitle">Recent notifications</h2><a class="btn small outline" href="{{route('notifications.index')}}">Open inbox</a></div>
+<div class="card"><div class="row-between"><h2 class="paneltitle">Recent notifications</h2><a class="btn small outline" href="{{route('notifications.index')}}" aria-label="See all notifications">See notifications</a></div>
 @forelse($notices as $n)
 <form method="POST" action="{{route('notifications.open',$n->id)}}" class="listrow notification-dashboard-form {{ !$n->is_read?'unread':'' }}">
     @csrf
