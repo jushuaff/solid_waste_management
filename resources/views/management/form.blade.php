@@ -12,7 +12,7 @@
     if (preg_match('/(?:^|\|)max:(\d+)/', $field['rules'], $maxMatch)) $maxLength = (int) $maxMatch[1];
 @endphp
 @if(($field['type']??'')==='textarea')<textarea class="form-control" id="fld_{{$key}}" name="{{$key}}" rows="5" @if($maxLength)maxlength="{{$maxLength}}"@endif @if(str_starts_with($field['rules'],'required')) required @endif>{{$value}}</textarea>
-@elseif(($field['type']??'')==='boolean')<label class="checkline"><input type="checkbox" id="fld_{{$key}}" name="{{$key}}" value="1" @checked(old($key,$item?->{$key}??true))> Enabled</label>
+@elseif(($field['type']??'')==='boolean')<input type="hidden" name="{{$key}}" value="0"><label class="checkline"><input type="checkbox" id="fld_{{$key}}" name="{{$key}}" value="1" @checked((bool)old($key,$item?->{$key}??true))> Enabled</label>
 @elseif(($field['type']??'')==='enum')<select class="form-control" name="{{$key}}" id="fld_{{$key}}" @if(str_starts_with($field['rules'],'required')) required @endif><option value="">Choose option</option>@foreach($field['options'] as $v=>$label)<option value="{{$v}}" @selected((string)$value===(string)$v)>{{$label}}</option>@endforeach</select>
 @elseif(($field['type']??'')==='relation')<select class="form-control" name="{{$key}}" id="fld_{{$key}}" @if(str_starts_with($field['rules'],'required')) required @endif><option value="">{{str_contains($field['rules'],'nullable')?'Any / none':'Choose'}}</option>@foreach($options[$key] as $opt)
     @if(!($resource==='users'&&$key==='role_id'&&$opt->code==='superadmin'&&auth()->user()->role_code!=='superadmin'))
