@@ -18,7 +18,7 @@
     @selected((string)old('schedule_id')===(string)$s->id)>{{config('swm.days')[$s->weekday]??'Day'}} {{$s->start_time}} · {{$s->category?->local_label}}</option>@endforeach
 </select><p class="help" data-incident-schedule-hint aria-live="polite">Choose a waste category and incident date to see matching collection schedules.</p>
 @error('schedule_id')<small class="form-error">{{ $message }}</small>@enderror</div>
-<div><label class="form-label">Incident date *</label><input name="incident_date" class="form-control" type="date" max="{{now()->toDateString()}}" value="{{old('incident_date',now()->toDateString())}}" required></div>
+<div><label class="form-label" data-incident-date-label>Incident date *</label><input name="incident_date" class="form-control" type="date" max="{{now()->toDateString()}}" value="{{old('incident_date',now()->toDateString())}}" required><p class="help" data-incident-date-hint>For missed collection, choose the date the pickup was scheduled.</p></div>
 <div><label class="form-label">Street, collection point or landmark *</label><input name="location" class="form-control" value="{{old('location')}}" maxlength="250" required placeholder="e.g., Main collection point near barangay hall"></div>
 <div><label class="form-label">Incident map pin (required for illegal dumping)</label>
 <div class="grid2"><div><label class="form-label" for="latitude">Latitude</label><input class="form-control" id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="{{ old('latitude') }}" placeholder="16.4123"></div>
