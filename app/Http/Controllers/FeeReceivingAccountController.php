@@ -212,10 +212,9 @@ class FeeReceivingAccountController extends Controller
             abort_unless(in_array((string)$entry->city_id,ResidentFeeCities::ids($request->user()),true),404);
         }
         abort_unless($entry->qr_path && Storage::disk('local')->exists($entry->qr_path),404);
-        return response()->file(Storage::disk('local')->path($entry->qr_path),[
+        return Storage::disk('local')->response($entry->qr_path,null,[
             'Cache-Control'=>'private, no-store, max-age=0',
             'X-Content-Type-Options'=>'nosniff',
-            'Content-Disposition'=>'inline',
-        ]);
+        ],'inline');
     }
 }

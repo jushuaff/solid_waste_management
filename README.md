@@ -1,5 +1,8 @@
 # Barangay Solid Waste Collection & Monitoring System
 
+> **Vercel + MongoDB Atlas deployment (December 2026):** A FrankenPHP Container scaffold, MongoDB shared sessions/cache, optional private S3-backed evidence storage, and setup instructions are available in [docs/VERCEL_ATLAS_SETUP.md](docs/VERCEL_ATLAS_SETUP.md). This is a staging-ready configuration **pending a verified Docker build and acceptance tests**, not a production certification. The larger incident uploads still require direct-to-bucket uploads (Vercel request-size limit). Do not use real citizen or financial records until those blockers are resolved.
+
+
 **New team members / presenters:** Start with [USER_ROLES.md](USER_ROLES.md) for all 17 local sample login accounts, their default passwords, role permissions and a suggested end-to-end demonstration.
 
 **Laravel 13 · MongoDB (`mongodb/laravel-mongodb` 5.12+) · Blade · PHP 8.3+**

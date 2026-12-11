@@ -1,5 +1,15 @@
 # Production acceptance checklist
 
+**For Vercel / MongoDB Atlas:** Follow [the dedicated setup and outstanding blockers](VERCEL_ATLAS_SETUP.md). This checklist still applies.
+
+- [ ] Use MongoDB Atlas with a dedicated, least-privilege database user and a restricted network access list.
+- [ ] Generate and commit composer.lock; build and smoke-test Dockerfile.vercel.
+- [ ] Set SESSION_DRIVER=mongodb and CACHE_STORE=mongodb; verify sessions and distributed locks.
+- [ ] Set PRIVATE_STORAGE_DRIVER=s3 with a private bucket; migrate old local evidence and verify access-controlled streaming.
+- [ ] Test Vercel function request/response payload limits and implement direct browser-to-private-bucket uploads for large media.
+- [ ] Configure a secret-protected minute-capable scheduler (or external persistent scheduler).
+- [ ] Ensure APP_DEBUG=false, APP_KEY stable, HTTPS secure sessions, mail provider and stderr logs.
+
 - [ ] Clone to a non-production environment and run `composer install` (record lockfile).
 - [ ] Confirm PHP 8.3+, MongoDB extension, driver and Laravel package versions.
 - [ ] Back up any existing `solid_waste_management.users` data before migration.

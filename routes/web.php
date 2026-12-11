@@ -2,6 +2,19 @@
 use App\Http\Controllers\{AuthController,PasswordResetController,ProfileController,DashboardController,
     ManagementController,ResidentGuideController,ReportController,ReportWorkflowController,NotificationController,LinisController,IncidentMediaController,FeeSettingsController,GarbageFeeController,FeeReceivingAccountController,FeeProviderController,GarbageFeeHistoryController,FeePaymentSubmissionController};
 use Illuminate\Support\Facades\Route;
+
+// Optional Vercel/external scheduler entry point; never execute without a strong secret.
+// Laravel's database-backed cache provides the distributed withoutOverlapping() lock.
+Route::get('/internal/scheduler', function (\Illuminate\Http\Request $request) {
+    $secret = (string) (getenv('CRON_SECRET') ?: '');
+    $provided = (string) $request->bearerToken();
+    abort_unless(strlen($secret) >= 32 && $provided !== '' && hash_equals($secret, $provided), 401);
+
+    \Illuminate\Support\Facades\Artisan::call('schedule:run');
+
+    return response()->json(['status' => 'ok'])->header('Cache-Control', 'no-store');
+})->name('internal.scheduler');
+
 Route::get('/',fn()=>redirect()->route(auth()->check()?'dashboard':'login'));
 Route::middleware('guest')->group(function(){
     Route::get('/login',[AuthController::class,'showLogin'])->name('login');
