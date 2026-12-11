@@ -15,8 +15,14 @@ if [ "${VERCEL:-}" = "1" ] || [ "${LINIS_STRICT_SERVERLESS:-}" = "1" ]; then
   if [ -z "${MONGODB_URI:-}" ] ||
      [ -z "${MONGODB_DATABASE:-}" ] ||
      [ -z "${APP_KEY:-}" ] ||
-     [ -z "${AWS_BUCKET:-}" ]; then
+     [ -z "${AWS_BUCKET:-}" ] ||
+     [ -z "${AWS_ACCESS_KEY_ID:-}" ] ||
+     [ -z "${AWS_SECRET_ACCESS_KEY:-}" ]; then
     echo "LINIS deployment blocked: missing database, application key, or private object-storage settings." >&2
+    exit 1
+  fi
+  if [ "${APP_DEBUG:-false}" != "false" ] || [ "${SWM_DEMO_SEED:-false}" != "false" ]; then
+    echo "LINIS deployment blocked: APP_DEBUG and SWM_DEMO_SEED must be false." >&2
     exit 1
   fi
 fi
